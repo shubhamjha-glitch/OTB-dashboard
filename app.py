@@ -52,44 +52,44 @@ ARTICLE_HIERARCHY = ["DIVISION", "SECTION", "DEPARTMENT", "ART_NM"]
 
 REGULAR_DATA_FIELDS = [
     "DIVISION", "SECTION", "DEPARTMENT", "ART_NM", "ATTRIBUTE",
-    "ART_STATUS", "PREFERENCE", "BP_OCT-26", "BP_NOV-26", "BP_DEC-26",
-    "BP_OND", "GRC_OCT", "PPO_OCT", "PPO_ALL", "TNA_Q", "CRRT_PO",
+    "ART_STATUS", "PREFERENCE", "BP_NOV-26", "BP_DEC-26", "BP_JAN-27",
+    "BP_NDJ", "GRC_NOV", "PPO_NOV", "PPO_ALL", "TNA_Q", "CRRT_PO",
 ]
 WINTER_DATA_FIELDS = [
     "DIVISION", "SECTION", "DEPARTMENT", "ART_NM", "ATTRIBUTE",
-    "PREFERENCE", "ART_STATUS", "BP_OCT-26", "BP_WINTER", "GRC_OCT",
-    "PPO_OCT", "PPO_ALL", "TNA_Q", "CRRT_PO",
+    "PREFERENCE", "ART_STATUS", "BP_NOV-26", "BP_DEC-26", "BP_JAN-27", "BP_WINTER", "GRC_NOV",
+    "PPO_NOV", "PPO_ALL", "TNA_Q", "CRRT_PO",
 ]
 REGULAR_OUTPUT = REGULAR_DATA_FIELDS + [
-    "FR_OCT%", "VI_OCT%", "REQ_OCT", "OTB_OCT", "PO_FR%_OCT", "OTB_OND", "PO_FR% OND",
+    "FR_NOV%", "VI_NOV%", "REQ_NOV", "OTB_NOV", "PO_FR%_NOV", "OTB_NDJ", "PO_FR% NDJ",
 ]
 WINTER_OUTPUT = WINTER_DATA_FIELDS + [
-    "FR%_OCT", "VI_OCT%", "REQ_OCT", "OTB_OCT", "PO_FR%_OCT", "OTB_WINTER", "PO_FR% WINTER",
+    "FR%_NOV", "VI_NOV%", "REQ_NOV", "OTB_NOV", "PO_FR%_NOV", "OTB_WINTER", "PO_FR% WINTER",
 ]
 REGULAR_CALCULATED_FIELDS = {
-    "FR_OCT%": "=MIN(IFERROR(GRC_OCT/'BP_OCT-26',0),1)",
-    "VI_OCT%": "=MIN(IFERROR((GRC_OCT+TNA_Q)/'BP_OCT-26',0),1)",
-    "REQ_OCT": "=IFERROR('BP_OCT-26'-(GRC_OCT+TNA_Q),0)",
-    "OTB_OCT": "=IFERROR('BP_OCT-26'-(GRC_OCT+PPO_OCT),0)",
-    "PO_FR%_OCT": "=MIN(IFERROR((GRC_OCT+PPO_OCT)/'BP_OCT-26',0),1)",
-    "OTB_OND": "=IFERROR(BP_OND-(GRC_OCT+PPO_ALL+CRRT_PO),0)",
-    "PO_FR% OND": "=MIN(IFERROR((GRC_OCT+PPO_ALL+CRRT_PO)/BP_OND,0),1)",
+    "FR_NOV%": "=MIN(IFERROR(GRC_NOV/'BP_NOV-26',0),1)",
+    "VI_NOV%": "=MIN(IFERROR((GRC_NOV+TNA_Q)/'BP_NOV-26',0),1)",
+    "REQ_NOV": "=IFERROR('BP_NOV-26'-(GRC_NOV+TNA_Q),0)",
+    "OTB_NOV": "=IFERROR('BP_NOV-26'-(GRC_NOV+PPO_NOV),0)",
+    "PO_FR%_NOV": "=MIN(IFERROR((GRC_NOV+PPO_NOV)/'BP_NOV-26',0),1)",
+    "OTB_NDJ": "=IFERROR(BP_NDJ-(GRC_NOV+PPO_ALL+CRRT_PO),0)",
+    "PO_FR% NDJ": "=MIN(IFERROR((GRC_NOV+PPO_ALL+CRRT_PO)/BP_NDJ,0),1)",
 }
 WINTER_CALCULATED_FIELDS = {
-    "FR%_OCT": "=MIN(IFERROR(GRC_OCT/'BP_OCT-26',0),1)",
-    "VI_OCT%": "=MIN(IFERROR((GRC_OCT+TNA_Q)/'BP_OCT-26',0),1)",
-    "REQ_OCT": "=IFERROR('BP_OCT-26'-(GRC_OCT+TNA_Q),0)",
-    "OTB_OCT": "=IFERROR('BP_OCT-26'-(GRC_OCT+PPO_OCT),0)",
-    "PO_FR%_OCT": "=MIN(IFERROR((GRC_OCT+PPO_OCT)/'BP_OCT-26',0),1)",
-    "OTB_WINTER": "=IFERROR(BP_WINTER-(GRC_OCT+PPO_ALL+CRRT_PO),0)",
-    "PO_FR% WINTER": "=MIN(IFERROR((GRC_OCT+PPO_ALL+CRRT_PO)/BP_WINTER,0),1)",
+    "FR%_NOV": "=MIN(IFERROR(GRC_NOV/'BP_NOV-26',0),1)",
+    "VI_NOV%": "=MIN(IFERROR((GRC_NOV+TNA_Q)/'BP_NOV-26',0),1)",
+    "REQ_NOV": "=IFERROR('BP_NOV-26'-(GRC_NOV+TNA_Q),0)",
+    "OTB_NOV": "=IFERROR('BP_NOV-26'-(GRC_NOV+PPO_NOV),0)",
+    "PO_FR%_NOV": "=MIN(IFERROR((GRC_NOV+PPO_NOV)/'BP_NOV-26',0),1)",
+    "OTB_WINTER": "=IFERROR(BP_WINTER-(GRC_NOV+PPO_ALL+CRRT_PO),0)",
+    "PO_FR% WINTER": "=MIN(IFERROR((GRC_NOV+PPO_ALL+CRRT_PO)/BP_WINTER,0),1)",
 }
 NUMERIC_BASE = [
-    "BP_OCT-26", "BP_NOV-26", "BP_DEC-26", "BP_OND", "BP_WINTER",
-    "GRC_OCT", "PPO_OCT", "PPO_ALL", "TNA_Q", "CRRT_PO",
+    "BP_NOV-26", "BP_DEC-26", "BP_JAN-27", "BP_NDJ", "BP_WINTER",
+    "GRC_NOV", "PPO_NOV", "PPO_ALL", "TNA_Q", "CRRT_PO",
 ]
 PERCENT_COLS = [
-    "FR_OCT%", "VI_OCT%", "PO_FR%_OCT", "PO_FR% OND", "FR%_OCT", "PO_FR% WINTER",
+    "FR_NOV%", "VI_NOV%", "PO_FR%_NOV", "PO_FR% NDJ", "FR%_NOV", "PO_FR% WINTER",
 ]
 
 # ============================================================
@@ -204,43 +204,43 @@ def prepare_winter(df):
 # ============================================================
 def calculate_regular(df):
     df = df.copy()
-    for c in ["BP_OCT-26", "BP_OND", "GRC_OCT", "PPO_OCT", "PPO_ALL", "TNA_Q", "CRRT_PO"]:
+    for c in ["BP_NOV-26", "BP_NDJ", "GRC_NOV", "PPO_NOV", "PPO_ALL", "TNA_Q", "CRRT_PO"]:
         if c not in df.columns:
             df[c] = 0
         df[c] = numeric_series(df[c])
 
-    bp_oct = df["BP_OCT-26"]
-    grc = df["GRC_OCT"]
+    bp_nov = df["BP_NOV-26"]
+    grc = df["GRC_NOV"]
     tna = df["TNA_Q"]
-    ppo_oct = df["PPO_OCT"]
+    ppo_nov = df["PPO_NOV"]
     ppo_all = df["PPO_ALL"]
     crrt = df["CRRT_PO"]
-    bp_ond = df["BP_OND"]
+    bp_ndj = df["BP_NDJ"]
 
-    df["VI_OCT%"] = np.minimum(np.where(bp_oct != 0, (grc + tna) / bp_oct, 0), 1)
-    df["REQ_OCT"] = (bp_oct - (grc + tna)).replace([np.inf, -np.inf], 0).fillna(0)
-    df["OTB_OCT"] = (bp_oct - (grc + ppo_oct)).replace([np.inf, -np.inf], 0).fillna(0)
-    df["PO_FR%_OCT"] = np.minimum(np.where(bp_oct != 0, (grc + ppo_oct) / bp_oct, 0), 1)
-    df["OTB_OND"] = (bp_ond - (grc + ppo_all + crrt)).replace([np.inf, -np.inf], 0).fillna(0)
-    df["PO_FR% OND"] = np.minimum(
-        np.where(bp_ond != 0, (grc + ppo_all + crrt) / bp_ond, 0), 1
+    df["VI_NOV%"] = np.minimum(np.where(bp_nov != 0, (grc + tna) / bp_nov, 0), 1)
+    df["REQ_NOV"] = (bp_nov - (grc + tna)).replace([np.inf, -np.inf], 0).fillna(0)
+    df["OTB_NOV"] = (bp_nov - (grc + ppo_nov)).replace([np.inf, -np.inf], 0).fillna(0)
+    df["PO_FR%_NOV"] = np.minimum(np.where(bp_nov != 0, (grc + ppo_nov) / bp_nov, 0), 1)
+    df["OTB_NDJ"] = (bp_ndj - (grc + ppo_all + crrt)).replace([np.inf, -np.inf], 0).fillna(0)
+    df["PO_FR% NDJ"] = np.minimum(
+        np.where(bp_ndj != 0, (grc + ppo_all + crrt) / bp_ndj, 0), 1
     )
-    df["FR_OCT%"] = np.minimum(np.where(bp_oct != 0, grc / bp_oct, 0), 1)
+    df["FR_NOV%"] = np.minimum(np.where(bp_nov != 0, grc / bp_nov, 0), 1)
     return df
 
 
 def calculate_winter(df):
     df = df.copy()
-    for c in ["BP_OCT-26", "BP_WINTER", "GRC_OCT", "PPO_OCT", "PPO_ALL", "TNA_Q", "CRRT_PO"]:
+    for c in ["BP_NOV-26", "BP_WINTER", "GRC_NOV", "PPO_NOV", "PPO_ALL", "TNA_Q", "CRRT_PO"]:
         if c not in df.columns:
             df[c] = 0
         df[c] = numeric_series(df[c])
 
-    bp_oct = df["BP_OCT-26"]
+    bp_nov = df["BP_NOV-26"]
     bp_winter = df["BP_WINTER"]
-    grc = df["GRC_OCT"]
+    grc = df["GRC_NOV"]
     tna = df["TNA_Q"]
-    ppo_oct = df["PPO_OCT"]
+    ppo_nov = df["PPO_NOV"]
     ppo_all = df["PPO_ALL"]
     crrt = df["CRRT_PO"]
 
@@ -248,12 +248,12 @@ def calculate_winter(df):
     df["PO_FR% WINTER"] = np.minimum(
         np.where(bp_winter != 0, (grc + ppo_all + crrt) / bp_winter, 0), 1
     )
-    df["FR%_OCT"] = np.minimum(np.where(bp_oct != 0, grc / bp_oct, 0), 1)
-    df["VI_OCT%"] = np.minimum(np.where(bp_oct != 0, (grc + tna) / bp_oct, 0), 1)
-    df["REQ_OCT"] = (bp_oct - (grc + tna)).replace([np.inf, -np.inf], 0).fillna(0)
-    df["OTB_OCT"] = (bp_oct - (grc + ppo_oct)).replace([np.inf, -np.inf], 0).fillna(0)
-    df["PO_FR%_OCT"] = np.minimum(
-        np.where(bp_oct != 0, (grc + ppo_oct) / bp_oct, 0), 1
+    df["FR%_NOV"] = np.minimum(np.where(bp_nov != 0, grc / bp_nov, 0), 1)
+    df["VI_NOV%"] = np.minimum(np.where(bp_nov != 0, (grc + tna) / bp_nov, 0), 1)
+    df["REQ_NOV"] = (bp_nov - (grc + tna)).replace([np.inf, -np.inf], 0).fillna(0)
+    df["OTB_NOV"] = (bp_nov - (grc + ppo_nov)).replace([np.inf, -np.inf], 0).fillna(0)
+    df["PO_FR%_NOV"] = np.minimum(
+        np.where(bp_nov != 0, (grc + ppo_nov) / bp_nov, 0), 1
     )
     return df
 
@@ -290,9 +290,9 @@ def prepare_grc(uploaded_file):
         "DEPARTMENT": df[cols["DEPARTMENT"]].map(clean_text),
         "ART_NM": df[cols["ART_NM"]].map(clean_text),
         "ATTRIBUTE": df[cols["ATTRIBUTE"]].map(clean_text),
-        "GRC_OCT": numeric_series(df[cols["GRC_QTY"]]),
+        "GRC_NOV": numeric_series(df[cols["GRC_QTY"]]),
     })
-    return out.groupby(HIERARCHY, dropna=False, as_index=False)["GRC_OCT"].sum()
+    return out.groupby(HIERARCHY, dropna=False, as_index=False)["GRC_NOV"].sum()
 
 # ============================================================
 # TNA - ARTICLE LEVEL, NO ATTRIBUTE
@@ -324,7 +324,7 @@ def prepare_tna(uploaded_file):
 
 # ============================================================
 # CURRENT PPO - ARTICLE LEVEL, MONTH LOGIC
-# PPO_OCT = October 2026 + all delivery months before October 2026
+# PPO_NOV = November 2026 + all delivery months before November 2026
 # PPO_ALL = total PPO quantity across all supplied months
 # ============================================================
 def parse_month_series(s):
@@ -351,7 +351,7 @@ def prepare_ppo(uploaded_file):
       Current PPO = CRRT_PO.
       If Current PPO is not uploaded, CRRT_PO = 0.
 
-    The PO Pending + Schedule Date file is used separately for PPO_OCT
+    The PO Pending + Schedule Date file is used separately for PPO_NOV
     and PPO_ALL.
     """
     sheet = find_sheet(uploaded_file, ["CURRENT PPO", "PPO", "DATA"])
@@ -391,11 +391,11 @@ def prepare_ppo(uploaded_file):
 # ============================================================
 def prepare_po_pending(po_file, schedule_file):
     """
-    PO Pending + Schedule Date supplies PPO_OCT and PPO_ALL.
+    PO Pending + Schedule Date supplies PPO_NOV and PPO_ALL.
 
     User rules:
-      * PPO_OCT = PO Pending Qty for October 2026 delivery + all
-        deliveries before October 2026.
+      * PPO_NOV = PO Pending Qty for November 2026 delivery + all
+        deliveries before November 2026.
       * PPO_ALL = ALL PO Pending Qty, regardless of delivery month.
       * CRRT_PO is NOT taken from PO Pending. CRRT_PO comes from the
         separate Current PPO file.
@@ -449,17 +449,16 @@ def prepare_po_pending(po_file, schedule_file):
         "Unknown",
     )
 
-    # Fixed to the Buy Plan October-26 logic.
-    oct_start = pd.Timestamp(2026, 10, 1)
-    nov_start = pd.Timestamp(2026, 11, 1)
-    merged["PPO_OCT_FLAG"] = (
+    # Fixed to the Buy Plan November-26 logic.
+    dec_start = pd.Timestamp(2026, 12, 1)
+    merged["PPO_NOV_FLAG"] = (
         merged["_SCHEDULE_DATE"].notna()
-        & (merged["_SCHEDULE_DATE"] < nov_start)
+        & (merged["_SCHEDULE_DATE"] < dec_start)
     )
 
-    # PPO_OCT = all delivery dates before November-26, i.e. Oct-26 + all earlier delivery dates.
+    # PPO_NOV = all delivery dates before December-26, i.e. Nov-26 + all earlier delivery dates.
     # PPO_ALL = every non-zero PO Pending quantity.
-    merged["PPO_OCT"] = np.where(merged["PPO_OCT_FLAG"], merged["_PENDING_QTY"], 0)
+    merged["PPO_NOV"] = np.where(merged["PPO_NOV_FLAG"], merged["_PENDING_QTY"], 0)
     merged["PPO_ALL"] = merged["_PENDING_QTY"]
 
     po_month = (
@@ -469,7 +468,7 @@ def prepare_po_pending(po_file, schedule_file):
     )
 
     po_hierarchy = (
-        merged.groupby(HIERARCHY, dropna=False, as_index=False)[["PPO_OCT", "PPO_ALL"]]
+        merged.groupby(HIERARCHY, dropna=False, as_index=False)[["PPO_NOV", "PPO_ALL"]]
         .sum()
     )
 
@@ -829,11 +828,11 @@ if process:
                 # GRC: current month only.
                 if grc_file is not None:
                     grc = prepare_grc(grc_file)
-                    regular = merge_hierarchy_level(regular, grc, ["GRC_OCT"])
-                    winter = merge_hierarchy_level(winter, grc, ["GRC_OCT"])
+                    regular = merge_hierarchy_level(regular, grc, ["GRC_NOV"])
+                    winter = merge_hierarchy_level(winter, grc, ["GRC_NOV"])
                 else:
-                    regular["GRC_OCT"] = 0
-                    winter["GRC_OCT"] = 0
+                    regular["GRC_NOV"] = 0
+                    winter["GRC_NOV"] = 0
 
                 # TNA: article level, no ATTRIBUTE. Apply once to each attribute row.
                 if tna_file is not None:
@@ -844,19 +843,19 @@ if process:
                     regular["TNA_Q"] = 0
                     winter["TNA_Q"] = 0
 
-                # PO Pending + Schedule Date -> PPO_OCT and PPO_ALL.
-                # PPO_OCT = October-26 delivery + every delivery before Oct-26.
+                # PO Pending + Schedule Date -> PPO_NOV and PPO_ALL.
+                # PPO_NOV = November-26 delivery + every delivery before Nov-26.
                 # PPO_ALL = ALL PO Pending Qty.
                 if po_file is not None and schedule_file is not None:
                     po_detail, po_month, po_hierarchy = prepare_po_pending(po_file, schedule_file)
-                    regular = merge_hierarchy_level(regular, po_hierarchy, ["PPO_OCT", "PPO_ALL"])
-                    winter = merge_hierarchy_level(winter, po_hierarchy, ["PPO_OCT", "PPO_ALL"])
+                    regular = merge_hierarchy_level(regular, po_hierarchy, ["PPO_NOV", "PPO_ALL"])
+                    winter = merge_hierarchy_level(winter, po_hierarchy, ["PPO_NOV", "PPO_ALL"])
                     st.session_state.po_pending = po_detail
                     st.session_state.po_month = po_month
                 else:
-                    regular["PPO_OCT"] = 0
+                    regular["PPO_NOV"] = 0
                     regular["PPO_ALL"] = 0
-                    winter["PPO_OCT"] = 0
+                    winter["PPO_NOV"] = 0
                     winter["PPO_ALL"] = 0
                     st.session_state.po_pending = None
                     st.session_state.po_month = None
@@ -906,10 +905,10 @@ if regular is None or winter is None:
         """
         ### Input logic
         - **GM_PRPO / Buy Plan:** base BP quantities and article attributes/status.
-        - **PO Pending + Schedule Date:** `PPO_OCT` and `PPO_ALL` from Pending Qty + delivery date.
-        - **PPO_OCT:** October-26 delivery + all delivery months before October-26.
+        - **PO Pending + Schedule Date:** `PPO_NOV` and `PPO_ALL` from Pending Qty + delivery date.
+        - **PPO_NOV:** November-26 delivery + all delivery months before November-26.
         - **PPO_ALL:** all PO Pending Qty.
-        - **GRC Report:** current-month GRC only = `GRC_OCT`.
+        - **GRC Report:** current-month GRC only = `GRC_NOV`.
         - **TNA:** optional article-level TNA; missing upload = 0.
         - **Current PPO:** same as `CRRT_PO`; missing upload = 0.
         """
@@ -940,9 +939,9 @@ winter_f = apply_filters(winter, filter_values)
 
 sort_metric_options = [
     c for c in [
-        "BP_OCT-26", "BP_OND", "BP_WINTER", "GRC_OCT", "TNA_Q", "PPO_OCT", "PPO_ALL",
-        "CRRT_PO", "REQ_OCT", "OTB_OCT", "OTB_OND", "OTB_WINTER",
-        "FR_OCT%", "VI_OCT%", "PO_FR%_OCT", "PO_FR% OND", "FR%_OCT", "PO_FR% WINTER",
+        "BP_NOV-26", "BP_NDJ", "BP_WINTER", "GRC_NOV", "TNA_Q", "PPO_NOV", "PPO_ALL",
+        "CRRT_PO", "REQ_NOV", "OTB_NOV", "OTB_NDJ", "OTB_WINTER",
+        "FR_NOV%", "VI_NOV%", "PO_FR%_NOV", "PO_FR% NDJ", "FR%_NOV", "PO_FR% WINTER",
     ] if c in regular_f.columns or c in winter_f.columns
 ]
 sort_metric = st.sidebar.selectbox("Sort Metric", sort_metric_options, index=0)
@@ -960,33 +959,33 @@ tab_dashboard, tab_regular, tab_winter, tab_download = st.tabs(
 # ============================================================
 with tab_dashboard:
     st.subheader("BUY PLAN – OTB Dashboard")
-    bp_oct = regular_f["BP_OCT-26"].sum()
-    grc = regular_f["GRC_OCT"].sum()
+    bp_nov = regular_f["BP_NOV-26"].sum()
+    grc = regular_f["GRC_NOV"].sum()
     tna = regular_f["TNA_Q"].sum()
     ppo = regular_f["PPO_ALL"].sum()
     crrt = regular_f["CRRT_PO"].sum()
-    otb = regular_f["OTB_OCT"].sum()
-    fr = grc / bp_oct if bp_oct else 0
+    otb = regular_f["OTB_NOV"].sum()
+    fr = grc / bp_nov if bp_nov else 0
 
     c1, c2, c3, c4, c5, c6 = st.columns(6)
-    c1.metric("BP OCT", f"{bp_oct:,.0f}")
-    c2.metric("GRC OCT", f"{grc:,.0f}")
+    c1.metric("BP NOV", f"{bp_nov:,.0f}")
+    c2.metric("GRC NOV", f"{grc:,.0f}")
     c3.metric("TNA Qty", f"{tna:,.0f}")
     c4.metric("PPO ALL", f"{ppo:,.0f}")
     c5.metric("CRRT PO", f"{crrt:,.0f}")
-    c6.metric("FR OCT", f"{fr:.1%}")
+    c6.metric("FR NOV", f"{fr:.1%}")
 
     st.divider()
     st.subheader("1. High Plan Department Qty")
     dept = (
         regular_f.groupby("DEPARTMENT", dropna=False, as_index=False)
         .agg(
-            BP_OCT=("BP_OCT-26", "sum"),
-            BP_OND=("BP_OND", "sum"),
-            OTB_OCT=("OTB_OCT", "sum"),
-            GRC_OCT=("GRC_OCT", "sum"),
+            BP_NOV=("BP_NOV-26", "sum"),
+            BP_NDJ=("BP_NDJ", "sum"),
+            OTB_NOV=("OTB_NOV", "sum"),
+            GRC_NOV=("GRC_NOV", "sum"),
         )
-        .sort_values("BP_OCT", ascending=False)
+        .sort_values("BP_NOV", ascending=False)
         .head(20)
     )
     st.dataframe(dept, use_container_width=True, hide_index=True)
@@ -994,7 +993,7 @@ with tab_dashboard:
     st.subheader("2. High / Low Fill Rate Achievement – Department")
     fr_dept = (
         regular_f.groupby("DEPARTMENT", dropna=False)
-        .agg(BP=("BP_OCT-26", "sum"), GRC=("GRC_OCT", "sum"))
+        .agg(BP=("BP_NOV-26", "sum"), GRC=("GRC_NOV", "sum"))
         .reset_index()
     )
     fr_dept["FR_ACH%"] = np.minimum(np.where(fr_dept["BP"] != 0, fr_dept["GRC"] / fr_dept["BP"], 0), 1)
@@ -1067,7 +1066,7 @@ with tab_download:
     st.download_button(
         "⬇️ Download Regular OTB + Data",
         regular_otb_bytes,
-        "BUY_PLAN_OTB_REGULAR_OCT_2026.xlsx",
+        "BUY_PLAN_OTB_REGULAR_NOV_2026.xlsx",
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         use_container_width=True,
         key="download_regular_otb",
@@ -1088,7 +1087,7 @@ with tab_download:
             st.download_button(
                 "⬇️ Download Regular Live Pivot",
                 st.session_state["regular_live_pivot"],
-                "BUY_PLAN_OTB_REGULAR_OCT_2026_LIVE_PIVOT.xlsx",
+                "BUY_PLAN_OTB_REGULAR_NOV_2026_LIVE_PIVOT.xlsx",
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 use_container_width=True,
                 key="download_regular_live_pivot",
@@ -1109,7 +1108,7 @@ with tab_download:
     st.download_button(
         "⬇️ Download Winter OTB + Data",
         winter_otb_bytes,
-        "BUY_PLAN_OTB_WINTER_OCT_2026.xlsx",
+        "BUY_PLAN_OTB_WINTER_NOV_2026.xlsx",
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         use_container_width=True,
         key="download_winter_otb",
@@ -1130,7 +1129,7 @@ with tab_download:
             st.download_button(
                 "⬇️ Download Winter Live Pivot",
                 st.session_state["winter_live_pivot"],
-                "BUY_PLAN_OTB_WINTER_OCT_2026_LIVE_PIVOT.xlsx",
+                "BUY_PLAN_OTB_WINTER_NOV_2026_LIVE_PIVOT.xlsx",
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 use_container_width=True,
                 key="download_winter_live_pivot",
@@ -1138,4 +1137,4 @@ with tab_download:
 
 
 st.divider()
-st.caption("BUY PLAN – OTB | October 2026 | Regular + Winter | Cloud-safe output.")
+st.caption("BUY PLAN – OTB | November 2026 | Regular + Winter | Cloud-safe output.")
