@@ -45,6 +45,40 @@ else:
     st.caption("☁️ Cloud/Linux mode: normal OTB Excel downloads are available; Live Pivot is desktop-only.")
 
 # ============================================================
+# STARTING MONTH CONTROL
+# ============================================================
+MONTH_OPTIONS = pd.date_range("2026-12-01", "2028-12-01", freq="MS").to_pydatetime().tolist()
+MONTH_LABELS = [d.strftime("%B %Y") for d in MONTH_OPTIONS]
+selected_month_label = st.sidebar.selectbox(
+    "Starting Month Change Option",
+    MONTH_LABELS,
+    index=0,
+    help="Select the first month of the OTB window. The app will use this month and the next two months for the 3-month BP view.",
+)
+START_MONTH = pd.Timestamp(MONTH_OPTIONS[MONTH_LABELS.index(selected_month_label)]).normalize()
+MONTH_DATES = [START_MONTH + pd.DateOffset(months=i) for i in range(3)]
+MONTH_SHORT = START_MONTH.strftime("%b").upper()
+MONTH_YEAR = START_MONTH.strftime("%b-%y").upper()
+MONTH_BP_FIELD = f"BP_{MONTH_YEAR}"
+MONTH_CODE = "".join(d.strftime("%b")[0].upper() for d in MONTH_DATES)
+THREE_MONTH_BP_FIELD = f"BP_{MONTH_CODE}"
+GRC_FIELD = f"GRC_{MONTH_SHORT}"
+PPO_FIELD = f"PPO_{MONTH_SHORT}"
+FR_FIELD = f"FR_{MONTH_SHORT}%"
+VI_FIELD = f"VI_{MONTH_SHORT}%"
+REQ_FIELD = f"REQ_{MONTH_SHORT}"
+OTB_FIELD = f"OTB_{MONTH_SHORT}"
+PO_FR_FIELD = f"PO_FR%_{MONTH_SHORT}"
+THREE_MONTH_OTB_FIELD = f"OTB_{MONTH_CODE}"
+THREE_MONTH_PO_FR_FIELD = f"PO_FR% {MONTH_CODE}"
+
+st.info(
+    f"Selected OTB starting month: **{START_MONTH.strftime('%B %Y')}** | "
+    f"3-month BP field expected: **{THREE_MONTH_BP_FIELD}** "
+    f"({', '.join(d.strftime('%b %Y') for d in MONTH_DATES)})."
+)
+
+# ============================================================
 # CONSTANTS
 # ============================================================
 HIERARCHY = ["DIVISION", "SECTION", "DEPARTMENT", "ART_NM", "ATTRIBUTE"]
@@ -52,45 +86,47 @@ ARTICLE_HIERARCHY = ["DIVISION", "SECTION", "DEPARTMENT", "ART_NM"]
 
 REGULAR_DATA_FIELDS = [
     "DIVISION", "SECTION", "DEPARTMENT", "ART_NM", "ATTRIBUTE",
-    "ART_STATUS", "PREFERENCE", "BP_NOV-26", "BP_DEC-26", "BP_JAN-27",
-    "BP_NDJ", "GRC_NOV", "PPO_NOV", "PPO_ALL", "TNA_Q", "CRRT_PO",
+    "ART_STATUS", "PREFERENCE", MONTH_BP_FIELD, THREE_MONTH_BP_FIELD,
+    "BP_WINTER", GRC_FIELD, PPO_FIELD, "PPO_ALL", "TNA_Q", "CRRT_PO",
 ]
 WINTER_DATA_FIELDS = [
     "DIVISION", "SECTION", "DEPARTMENT", "ART_NM", "ATTRIBUTE",
-    "PREFERENCE", "ART_STATUS", "BP_NOV-26", "BP_DEC-26", "BP_JAN-27", "BP_WINTER", "GRC_NOV",
-    "PPO_NOV", "PPO_ALL", "TNA_Q", "CRRT_PO",
+    "PREFERENCE", "ART_STATUS", MONTH_BP_FIELD, "BP_WINTER", GRC_FIELD,
+    PPO_FIELD, "PPO_ALL", "TNA_Q", "CRRT_PO",
 ]
 REGULAR_OUTPUT = REGULAR_DATA_FIELDS + [
-    "FR_NOV%", "VI_NOV%", "REQ_NOV", "OTB_NOV", "PO_FR%_NOV", "OTB_NDJ", "PO_FR% NDJ",
+    FR_FIELD, VI_FIELD, REQ_FIELD, OTB_FIELD, PO_FR_FIELD,
+    THREE_MONTH_OTB_FIELD, THREE_MONTH_PO_FR_FIELD,
 ]
 WINTER_OUTPUT = WINTER_DATA_FIELDS + [
-    "FR%_NOV", "VI_NOV%", "REQ_NOV", "OTB_NOV", "PO_FR%_NOV", "OTB_WINTER", "PO_FR% WINTER",
+    FR_FIELD, VI_FIELD, REQ_FIELD, OTB_FIELD, PO_FR_FIELD,
+    "OTB_WINTER", "PO_FR% WINTER",
 ]
+# Excel calculated-field references containing a hyphen are quoted as field names.
+_bp_ref = f"'{MONTH_BP_FIELD}'"
 REGULAR_CALCULATED_FIELDS = {
-    "FR_NOV%": "=MIN(IFERROR(GRC_NOV/'BP_NOV-26',0),1)",
-    "VI_NOV%": "=MIN(IFERROR((GRC_NOV+TNA_Q)/'BP_NOV-26',0),1)",
-    "REQ_NOV": "=IFERROR('BP_NOV-26'-(GRC_NOV+TNA_Q),0)",
-    "OTB_NOV": "=IFERROR('BP_NOV-26'-(GRC_NOV+PPO_NOV),0)",
-    "PO_FR%_NOV": "=MIN(IFERROR((GRC_NOV+PPO_NOV)/'BP_NOV-26',0),1)",
-    "OTB_NDJ": "=IFERROR(BP_NDJ-(GRC_NOV+PPO_ALL+CRRT_PO),0)",
-    "PO_FR% NDJ": "=MIN(IFERROR((GRC_NOV+PPO_ALL+CRRT_PO)/BP_NDJ,0),1)",
+    FR_FIELD: f"=MIN(IFERROR({GRC_FIELD}/{_bp_ref},0),1)",
+    VI_FIELD: f"=MIN(IFERROR(({GRC_FIELD}+TNA_Q)/{_bp_ref},0),1)",
+    REQ_FIELD: f"=IFERROR({_bp_ref}-({GRC_FIELD}+TNA_Q),0)",
+    OTB_FIELD: f"=IFERROR({_bp_ref}-({GRC_FIELD}+{PPO_FIELD}),0)",
+    PO_FR_FIELD: f"=MIN(IFERROR(({GRC_FIELD}+{PPO_FIELD})/{_bp_ref},0),1)",
+    THREE_MONTH_OTB_FIELD: f"=IFERROR({THREE_MONTH_BP_FIELD}-({GRC_FIELD}+PPO_ALL+CRRT_PO),0)",
+    THREE_MONTH_PO_FR_FIELD: f"=MIN(IFERROR(({GRC_FIELD}+PPO_ALL+CRRT_PO)/{THREE_MONTH_BP_FIELD},0),1)",
 }
 WINTER_CALCULATED_FIELDS = {
-    "FR%_NOV": "=MIN(IFERROR(GRC_NOV/'BP_NOV-26',0),1)",
-    "VI_NOV%": "=MIN(IFERROR((GRC_NOV+TNA_Q)/'BP_NOV-26',0),1)",
-    "REQ_NOV": "=IFERROR('BP_NOV-26'-(GRC_NOV+TNA_Q),0)",
-    "OTB_NOV": "=IFERROR('BP_NOV-26'-(GRC_NOV+PPO_NOV),0)",
-    "PO_FR%_NOV": "=MIN(IFERROR((GRC_NOV+PPO_NOV)/'BP_NOV-26',0),1)",
-    "OTB_WINTER": "=IFERROR(BP_WINTER-(GRC_NOV+PPO_ALL+CRRT_PO),0)",
-    "PO_FR% WINTER": "=MIN(IFERROR((GRC_NOV+PPO_ALL+CRRT_PO)/BP_WINTER,0),1)",
+    FR_FIELD: f"=MIN(IFERROR({GRC_FIELD}/{_bp_ref},0),1)",
+    VI_FIELD: f"=MIN(IFERROR(({GRC_FIELD}+TNA_Q)/{_bp_ref},0),1)",
+    REQ_FIELD: f"=IFERROR({_bp_ref}-({GRC_FIELD}+TNA_Q),0)",
+    OTB_FIELD: f"=IFERROR({_bp_ref}-({GRC_FIELD}+{PPO_FIELD}),0)",
+    PO_FR_FIELD: f"=MIN(IFERROR(({GRC_FIELD}+{PPO_FIELD})/{_bp_ref},0),1)",
+    "OTB_WINTER": f"=IFERROR(BP_WINTER-({GRC_FIELD}+PPO_ALL+CRRT_PO),0)",
+    "PO_FR% WINTER": f"=MIN(IFERROR(({GRC_FIELD}+PPO_ALL+CRRT_PO)/BP_WINTER,0),1)",
 }
 NUMERIC_BASE = [
-    "BP_NOV-26", "BP_DEC-26", "BP_JAN-27", "BP_NDJ", "BP_WINTER",
-    "GRC_NOV", "PPO_NOV", "PPO_ALL", "TNA_Q", "CRRT_PO",
+    MONTH_BP_FIELD, THREE_MONTH_BP_FIELD, "BP_WINTER", GRC_FIELD, PPO_FIELD,
+    "PPO_ALL", "TNA_Q", "CRRT_PO",
 ]
-PERCENT_COLS = [
-    "FR_NOV%", "VI_NOV%", "PO_FR%_NOV", "PO_FR% NDJ", "FR%_NOV", "PO_FR% WINTER",
-]
+PERCENT_COLS = [FR_FIELD, VI_FIELD, PO_FR_FIELD, THREE_MONTH_PO_FR_FIELD, "PO_FR% WINTER"]
 
 # ============================================================
 # HELPERS
@@ -204,63 +240,61 @@ def prepare_winter(df):
 # ============================================================
 def calculate_regular(df):
     df = df.copy()
-    for c in ["BP_NOV-26", "BP_NDJ", "GRC_NOV", "PPO_NOV", "PPO_ALL", "TNA_Q", "CRRT_PO"]:
+    required = [MONTH_BP_FIELD, THREE_MONTH_BP_FIELD, GRC_FIELD, PPO_FIELD,
+                "PPO_ALL", "TNA_Q", "CRRT_PO"]
+    for c in required:
         if c not in df.columns:
             df[c] = 0
         df[c] = numeric_series(df[c])
-
-    bp_nov = df["BP_NOV-26"]
-    grc = df["GRC_NOV"]
+    bp = df[MONTH_BP_FIELD]
+    bp_3m = df[THREE_MONTH_BP_FIELD]
+    grc = df[GRC_FIELD]
     tna = df["TNA_Q"]
-    ppo_nov = df["PPO_NOV"]
+    ppo = df[PPO_FIELD]
     ppo_all = df["PPO_ALL"]
     crrt = df["CRRT_PO"]
-    bp_ndj = df["BP_NDJ"]
-
-    df["VI_NOV%"] = np.minimum(np.where(bp_nov != 0, (grc + tna) / bp_nov, 0), 1)
-    df["REQ_NOV"] = (bp_nov - (grc + tna)).replace([np.inf, -np.inf], 0).fillna(0)
-    df["OTB_NOV"] = (bp_nov - (grc + ppo_nov)).replace([np.inf, -np.inf], 0).fillna(0)
-    df["PO_FR%_NOV"] = np.minimum(np.where(bp_nov != 0, (grc + ppo_nov) / bp_nov, 0), 1)
-    df["OTB_NDJ"] = (bp_ndj - (grc + ppo_all + crrt)).replace([np.inf, -np.inf], 0).fillna(0)
-    df["PO_FR% NDJ"] = np.minimum(
-        np.where(bp_ndj != 0, (grc + ppo_all + crrt) / bp_ndj, 0), 1
+    df[VI_FIELD] = np.minimum(np.where(bp != 0, (grc + tna) / bp, 0), 1)
+    df[REQ_FIELD] = (bp - (grc + tna)).replace([np.inf, -np.inf], 0).fillna(0)
+    df[OTB_FIELD] = (bp - (grc + ppo)).replace([np.inf, -np.inf], 0).fillna(0)
+    df[PO_FR_FIELD] = np.minimum(np.where(bp != 0, (grc + ppo) / bp, 0), 1)
+    df[THREE_MONTH_OTB_FIELD] = (bp_3m - (grc + ppo_all + crrt)).replace([np.inf, -np.inf], 0).fillna(0)
+    df[THREE_MONTH_PO_FR_FIELD] = np.minimum(
+        np.where(bp_3m != 0, (grc + ppo_all + crrt) / bp_3m, 0), 1
     )
-    df["FR_NOV%"] = np.minimum(np.where(bp_nov != 0, grc / bp_nov, 0), 1)
+    df[FR_FIELD] = np.minimum(np.where(bp != 0, grc / bp, 0), 1)
     return df
 
 
 def calculate_winter(df):
     df = df.copy()
-    for c in ["BP_NOV-26", "BP_WINTER", "GRC_NOV", "PPO_NOV", "PPO_ALL", "TNA_Q", "CRRT_PO"]:
+    required = [MONTH_BP_FIELD, "BP_WINTER", GRC_FIELD, PPO_FIELD,
+                "PPO_ALL", "TNA_Q", "CRRT_PO"]
+    for c in required:
         if c not in df.columns:
             df[c] = 0
         df[c] = numeric_series(df[c])
-
-    bp_nov = df["BP_NOV-26"]
+    bp = df[MONTH_BP_FIELD]
     bp_winter = df["BP_WINTER"]
-    grc = df["GRC_NOV"]
+    grc = df[GRC_FIELD]
     tna = df["TNA_Q"]
-    ppo_nov = df["PPO_NOV"]
+    ppo = df[PPO_FIELD]
     ppo_all = df["PPO_ALL"]
     crrt = df["CRRT_PO"]
-
     df["OTB_WINTER"] = (bp_winter - (grc + ppo_all + crrt)).replace([np.inf, -np.inf], 0).fillna(0)
     df["PO_FR% WINTER"] = np.minimum(
         np.where(bp_winter != 0, (grc + ppo_all + crrt) / bp_winter, 0), 1
     )
-    df["FR%_NOV"] = np.minimum(np.where(bp_nov != 0, grc / bp_nov, 0), 1)
-    df["VI_NOV%"] = np.minimum(np.where(bp_nov != 0, (grc + tna) / bp_nov, 0), 1)
-    df["REQ_NOV"] = (bp_nov - (grc + tna)).replace([np.inf, -np.inf], 0).fillna(0)
-    df["OTB_NOV"] = (bp_nov - (grc + ppo_nov)).replace([np.inf, -np.inf], 0).fillna(0)
-    df["PO_FR%_NOV"] = np.minimum(
-        np.where(bp_nov != 0, (grc + ppo_nov) / bp_nov, 0), 1
-    )
+    df[FR_FIELD] = np.minimum(np.where(bp != 0, grc / bp, 0), 1)
+    df[VI_FIELD] = np.minimum(np.where(bp != 0, (grc + tna) / bp, 0), 1)
+    df[REQ_FIELD] = (bp - (grc + tna)).replace([np.inf, -np.inf], 0).fillna(0)
+    df[OTB_FIELD] = (bp - (grc + ppo)).replace([np.inf, -np.inf], 0).fillna(0)
+    df[PO_FR_FIELD] = np.minimum(np.where(bp != 0, (grc + ppo) / bp, 0), 1)
     return df
 
 # ============================================================
 # GRC REPORT
 # ============================================================
-def prepare_grc(uploaded_file):
+def prepare_grc(uploaded_file, report_month=None):
     sheet = find_sheet(uploaded_file, ["GRC REPORT", "GRC", "DATA"])
     df = clean_columns(read_excel_file(uploaded_file, sheet_name=sheet))
 
@@ -279,8 +313,7 @@ def prepare_grc(uploaded_file):
         raise ValueError("GRC Report is missing required columns: " + ", ".join(missing))
 
     df["_ENTRY_DATE"] = pd.to_datetime(df[cols["ENTRY_DATE"]], errors="coerce", dayfirst=True)
-    today = date.today()
-    start = pd.Timestamp(today.year, today.month, 1)
+    start = pd.Timestamp(report_month or START_MONTH).normalize().replace(day=1)
     end = start + pd.offsets.MonthBegin(1)
     df = df[(df["_ENTRY_DATE"] >= start) & (df["_ENTRY_DATE"] < end)].copy()
 
@@ -290,9 +323,9 @@ def prepare_grc(uploaded_file):
         "DEPARTMENT": df[cols["DEPARTMENT"]].map(clean_text),
         "ART_NM": df[cols["ART_NM"]].map(clean_text),
         "ATTRIBUTE": df[cols["ATTRIBUTE"]].map(clean_text),
-        "GRC_NOV": numeric_series(df[cols["GRC_QTY"]]),
+        GRC_FIELD: numeric_series(df[cols["GRC_QTY"]]),
     })
-    return out.groupby(HIERARCHY, dropna=False, as_index=False)["GRC_NOV"].sum()
+    return out.groupby(HIERARCHY, dropna=False, as_index=False)[GRC_FIELD].sum()
 
 # ============================================================
 # TNA - ARTICLE LEVEL, NO ATTRIBUTE
@@ -324,7 +357,7 @@ def prepare_tna(uploaded_file):
 
 # ============================================================
 # CURRENT PPO - ARTICLE LEVEL, MONTH LOGIC
-# PPO_NOV = November 2026 + all delivery months before November 2026
+# Selected-month PPO = selected month + all earlier delivery months
 # PPO_ALL = total PPO quantity across all supplied months
 # ============================================================
 def parse_month_series(s):
@@ -351,7 +384,7 @@ def prepare_ppo(uploaded_file):
       Current PPO = CRRT_PO.
       If Current PPO is not uploaded, CRRT_PO = 0.
 
-    The PO Pending + Schedule Date file is used separately for PPO_NOV
+    The PO Pending + Schedule Date file is used separately for the selected-month PPO
     and PPO_ALL.
     """
     sheet = find_sheet(uploaded_file, ["CURRENT PPO", "PPO", "DATA"])
@@ -389,13 +422,13 @@ def prepare_ppo(uploaded_file):
 # PO PENDING + SCHEDULE DATE
 # CRRT_PO = current pending PO qty after schedule-date matching
 # ============================================================
-def prepare_po_pending(po_file, schedule_file):
+def prepare_po_pending(po_file, schedule_file, report_month=None):
     """
-    PO Pending + Schedule Date supplies PPO_NOV and PPO_ALL.
+    PO Pending + Schedule Date supplies the selected-month PPO and PPO_ALL.
 
     User rules:
-      * PPO_NOV = PO Pending Qty for November 2026 delivery + all
-        deliveries before November 2026.
+      * Selected-month PPO = PO Pending Qty for the selected month delivery + all
+        deliveries before the end of the selected month.
       * PPO_ALL = ALL PO Pending Qty, regardless of delivery month.
       * CRRT_PO is NOT taken from PO Pending. CRRT_PO comes from the
         separate Current PPO file.
@@ -449,16 +482,17 @@ def prepare_po_pending(po_file, schedule_file):
         "Unknown",
     )
 
-    # Fixed to the Buy Plan November-26 logic.
-    dec_start = pd.Timestamp(2026, 12, 1)
-    merged["PPO_NOV_FLAG"] = (
+    # Apply the selected starting month to the monthly PPO window.
+    selected_start = pd.Timestamp(report_month or START_MONTH).normalize().replace(day=1)
+    selected_end = selected_start + pd.offsets.MonthBegin(1)
+    merged["PPO_SELECTED_FLAG"] = (
         merged["_SCHEDULE_DATE"].notna()
-        & (merged["_SCHEDULE_DATE"] < dec_start)
+        & (merged["_SCHEDULE_DATE"] < selected_end)
     )
 
-    # PPO_NOV = all delivery dates before December-26, i.e. Nov-26 + all earlier delivery dates.
-    # PPO_ALL = every non-zero PO Pending quantity.
-    merged["PPO_NOV"] = np.where(merged["PPO_NOV_FLAG"], merged["_PENDING_QTY"], 0)
+    # Selected-month PPO includes the selected month and every earlier delivery date.
+    # PPO_ALL remains every non-zero PO Pending quantity, regardless of delivery month.
+    merged[PPO_FIELD] = np.where(merged["PPO_SELECTED_FLAG"], merged["_PENDING_QTY"], 0)
     merged["PPO_ALL"] = merged["_PENDING_QTY"]
 
     po_month = (
@@ -468,7 +502,7 @@ def prepare_po_pending(po_file, schedule_file):
     )
 
     po_hierarchy = (
-        merged.groupby(HIERARCHY, dropna=False, as_index=False)[["PPO_NOV", "PPO_ALL"]]
+        merged.groupby(HIERARCHY, dropna=False, as_index=False)[[PPO_FIELD, "PPO_ALL"]]
         .sum()
     )
 
@@ -783,7 +817,7 @@ schedule_file = st.sidebar.file_uploader(
     "3. Schedule Date / Delivery Date", type=["xlsx", "xls", "xlsb"], key="schedule_file"
 )
 grc_file = st.sidebar.file_uploader(
-    "4. GRC Report – Current Month", type=["xlsx", "xls", "xlsb"], key="grc_file"
+    "4. GRC Report – Selected Starting Month", type=["xlsx", "xls", "xlsb"], key="grc_file"
 )
 tna_file = st.sidebar.file_uploader(
     "5. TNA Qty – Optional", type=["xlsx", "xls", "xlsb"], key="tna_file"
@@ -825,14 +859,14 @@ if process:
                 regular = prepare_regular(read_excel_file(gm_file, sheet_name=regular_sheet))
                 winter = prepare_winter(read_excel_file(gm_file, sheet_name=winter_sheet))
 
-                # GRC: current month only.
+                # GRC: selected starting month only.
                 if grc_file is not None:
-                    grc = prepare_grc(grc_file)
-                    regular = merge_hierarchy_level(regular, grc, ["GRC_NOV"])
-                    winter = merge_hierarchy_level(winter, grc, ["GRC_NOV"])
+                    grc = prepare_grc(grc_file, START_MONTH)
+                    regular = merge_hierarchy_level(regular, grc, [GRC_FIELD])
+                    winter = merge_hierarchy_level(winter, grc, [GRC_FIELD])
                 else:
-                    regular["GRC_NOV"] = 0
-                    winter["GRC_NOV"] = 0
+                    regular[GRC_FIELD] = 0
+                    winter[GRC_FIELD] = 0
 
                 # TNA: article level, no ATTRIBUTE. Apply once to each attribute row.
                 if tna_file is not None:
@@ -843,19 +877,19 @@ if process:
                     regular["TNA_Q"] = 0
                     winter["TNA_Q"] = 0
 
-                # PO Pending + Schedule Date -> PPO_NOV and PPO_ALL.
-                # PPO_NOV = November-26 delivery + every delivery before Nov-26.
+                # PO Pending + Schedule Date -> selected-month PPO and PPO_ALL.
+                # Selected-month PPO includes all delivery dates through month-end.
                 # PPO_ALL = ALL PO Pending Qty.
                 if po_file is not None and schedule_file is not None:
-                    po_detail, po_month, po_hierarchy = prepare_po_pending(po_file, schedule_file)
-                    regular = merge_hierarchy_level(regular, po_hierarchy, ["PPO_NOV", "PPO_ALL"])
-                    winter = merge_hierarchy_level(winter, po_hierarchy, ["PPO_NOV", "PPO_ALL"])
+                    po_detail, po_month, po_hierarchy = prepare_po_pending(po_file, schedule_file, START_MONTH)
+                    regular = merge_hierarchy_level(regular, po_hierarchy, [PPO_FIELD, "PPO_ALL"])
+                    winter = merge_hierarchy_level(winter, po_hierarchy, [PPO_FIELD, "PPO_ALL"])
                     st.session_state.po_pending = po_detail
                     st.session_state.po_month = po_month
                 else:
-                    regular["PPO_NOV"] = 0
+                    regular[PPO_FIELD] = 0
                     regular["PPO_ALL"] = 0
-                    winter["PPO_NOV"] = 0
+                    winter[PPO_FIELD] = 0
                     winter["PPO_ALL"] = 0
                     st.session_state.po_pending = None
                     st.session_state.po_month = None
@@ -905,10 +939,10 @@ if regular is None or winter is None:
         """
         ### Input logic
         - **GM_PRPO / Buy Plan:** base BP quantities and article attributes/status.
-        - **PO Pending + Schedule Date:** `PPO_NOV` and `PPO_ALL` from Pending Qty + delivery date.
-        - **PPO_NOV:** November-26 delivery + all delivery months before November-26.
-        - **PPO_ALL:** all PO Pending Qty.
-        - **GRC Report:** current-month GRC only = `GRC_NOV`.
+        - **PO Pending + Schedule Date:** selected-month PPO and `PPO_ALL` from Pending Qty + delivery date.
+        - **Selected-month PPO:** selected month delivery + all delivery dates before the end of the selected month.
+        - **PPO_ALL:** all PO Pending Qty, regardless of delivery month.
+        - **GRC Report:** GRC filtered to the selected starting month.
         - **TNA:** optional article-level TNA; missing upload = 0.
         - **Current PPO:** same as `CRRT_PO`; missing upload = 0.
         """
@@ -938,11 +972,11 @@ regular_f = apply_filters(regular, filter_values)
 winter_f = apply_filters(winter, filter_values)
 
 sort_metric_options = [
-    c for c in [
-        "BP_NOV-26", "BP_NDJ", "BP_WINTER", "GRC_NOV", "TNA_Q", "PPO_NOV", "PPO_ALL",
-        "CRRT_PO", "REQ_NOV", "OTB_NOV", "OTB_NDJ", "OTB_WINTER",
-        "FR_NOV%", "VI_NOV%", "PO_FR%_NOV", "PO_FR% NDJ", "FR%_NOV", "PO_FR% WINTER",
-    ] if c in regular_f.columns or c in winter_f.columns
+    c for c in [MONTH_BP_FIELD, THREE_MONTH_BP_FIELD, "BP_WINTER", GRC_FIELD,
+                "TNA_Q", PPO_FIELD, "PPO_ALL", "CRRT_PO", REQ_FIELD, OTB_FIELD,
+                THREE_MONTH_OTB_FIELD, "OTB_WINTER", FR_FIELD, VI_FIELD,
+                PO_FR_FIELD, THREE_MONTH_PO_FR_FIELD, "PO_FR% WINTER"]
+    if c in regular_f.columns or c in winter_f.columns
 ]
 sort_metric = st.sidebar.selectbox("Sort Metric", sort_metric_options, index=0)
 sort_desc = st.sidebar.checkbox("Highest first", value=True)
@@ -959,33 +993,33 @@ tab_dashboard, tab_regular, tab_winter, tab_download = st.tabs(
 # ============================================================
 with tab_dashboard:
     st.subheader("BUY PLAN – OTB Dashboard")
-    bp_nov = regular_f["BP_NOV-26"].sum()
-    grc = regular_f["GRC_NOV"].sum()
+    bp_nov = regular_f[MONTH_BP_FIELD].sum()
+    grc = regular_f[GRC_FIELD].sum()
     tna = regular_f["TNA_Q"].sum()
     ppo = regular_f["PPO_ALL"].sum()
     crrt = regular_f["CRRT_PO"].sum()
-    otb = regular_f["OTB_NOV"].sum()
+    otb = regular_f[OTB_FIELD].sum()
     fr = grc / bp_nov if bp_nov else 0
 
     c1, c2, c3, c4, c5, c6 = st.columns(6)
-    c1.metric("BP NOV", f"{bp_nov:,.0f}")
-    c2.metric("GRC NOV", f"{grc:,.0f}")
+    c1.metric(f"BP {MONTH_SHORT}", f"{bp_nov:,.0f}")
+    c2.metric(f"GRC {MONTH_SHORT}", f"{grc:,.0f}")
     c3.metric("TNA Qty", f"{tna:,.0f}")
     c4.metric("PPO ALL", f"{ppo:,.0f}")
     c5.metric("CRRT PO", f"{crrt:,.0f}")
-    c6.metric("FR NOV", f"{fr:.1%}")
+    c6.metric(f"FR {MONTH_SHORT}", f"{fr:.1%}")
 
     st.divider()
     st.subheader("1. High Plan Department Qty")
     dept = (
         regular_f.groupby("DEPARTMENT", dropna=False, as_index=False)
         .agg(
-            BP_NOV=("BP_NOV-26", "sum"),
-            BP_NDJ=("BP_NDJ", "sum"),
-            OTB_NOV=("OTB_NOV", "sum"),
-            GRC_NOV=("GRC_NOV", "sum"),
+            BP_MONTH=(MONTH_BP_FIELD, "sum"),
+            BP_3M=(THREE_MONTH_BP_FIELD, "sum"),
+            OTB_MONTH=(OTB_FIELD, "sum"),
+            GRC_MONTH=(GRC_FIELD, "sum"),
         )
-        .sort_values("BP_NOV", ascending=False)
+        .sort_values("BP_MONTH", ascending=False)
         .head(20)
     )
     st.dataframe(dept, use_container_width=True, hide_index=True)
@@ -993,7 +1027,7 @@ with tab_dashboard:
     st.subheader("2. High / Low Fill Rate Achievement – Department")
     fr_dept = (
         regular_f.groupby("DEPARTMENT", dropna=False)
-        .agg(BP=("BP_NOV-26", "sum"), GRC=("GRC_NOV", "sum"))
+        .agg(BP=(MONTH_BP_FIELD, "sum"), GRC=(GRC_FIELD, "sum"))
         .reset_index()
     )
     fr_dept["FR_ACH%"] = np.minimum(np.where(fr_dept["BP"] != 0, fr_dept["GRC"] / fr_dept["BP"], 0), 1)
@@ -1010,8 +1044,8 @@ with tab_dashboard:
     st.subheader("3. Month-wise PO Pending Qty and GRC Qty")
     if po_month is not None and not po_month.empty:
         month_df = po_month.copy()
-        # GRC is current calendar month only.
-        current_label = datetime.now().strftime("%b-%y").upper()
+        # GRC is the selected starting month only.
+        current_label = START_MONTH.strftime("%b-%y").upper()
         month_df["GRC_QTY"] = np.where(month_df["DELIVERY MONTH"].astype(str).str.upper() == current_label, grc, 0)
         st.bar_chart(month_df.set_index("DELIVERY MONTH")[["PO_PENDING_QTY", "GRC_QTY"]])
         st.dataframe(month_df, use_container_width=True, hide_index=True)
@@ -1066,7 +1100,7 @@ with tab_download:
     st.download_button(
         "⬇️ Download Regular OTB + Data",
         regular_otb_bytes,
-        "BUY_PLAN_OTB_REGULAR_NOV_2026.xlsx",
+        f"BUY_PLAN_OTB_REGULAR_{MONTH_SHORT}_{START_MONTH.year}_OTB.xlsx",
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         use_container_width=True,
         key="download_regular_otb",
@@ -1087,7 +1121,7 @@ with tab_download:
             st.download_button(
                 "⬇️ Download Regular Live Pivot",
                 st.session_state["regular_live_pivot"],
-                "BUY_PLAN_OTB_REGULAR_NOV_2026_LIVE_PIVOT.xlsx",
+                f"BUY_PLAN_OTB_REGULAR_{MONTH_SHORT}_{START_MONTH.year}_LIVE_PIVOT.xlsx",
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 use_container_width=True,
                 key="download_regular_live_pivot",
@@ -1108,7 +1142,7 @@ with tab_download:
     st.download_button(
         "⬇️ Download Winter OTB + Data",
         winter_otb_bytes,
-        "BUY_PLAN_OTB_WINTER_NOV_2026.xlsx",
+        f"BUY_PLAN_OTB_WINTER_{MONTH_SHORT}_{START_MONTH.year}_OTB.xlsx",
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         use_container_width=True,
         key="download_winter_otb",
@@ -1129,7 +1163,7 @@ with tab_download:
             st.download_button(
                 "⬇️ Download Winter Live Pivot",
                 st.session_state["winter_live_pivot"],
-                "BUY_PLAN_OTB_WINTER_NOV_2026_LIVE_PIVOT.xlsx",
+                f"BUY_PLAN_OTB_WINTER_{MONTH_SHORT}_{START_MONTH.year}_LIVE_PIVOT.xlsx",
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 use_container_width=True,
                 key="download_winter_live_pivot",
@@ -1137,4 +1171,4 @@ with tab_download:
 
 
 st.divider()
-st.caption("BUY PLAN – OTB | November 2026 | Regular + Winter | Cloud-safe output.")
+st.caption(f"BUY PLAN – OTB | Starting Month: {START_MONTH.strftime('%B %Y')} | 3-Month BP: {MONTH_CODE} | Regular + Winter | Cloud-safe output.")
