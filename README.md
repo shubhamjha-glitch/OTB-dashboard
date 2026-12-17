@@ -82,3 +82,7 @@ Standard Excel downloads are available on Windows and Streamlit Cloud. Calculate
 ## Validation note
 
 Dependency ranges are recommended compatibility ranges, not a fully tested environment lockfile. Validate with your actual input workbooks before production use.
+
+
+## Regular monthly BP columns
+Regular input must include all three selected monthly BP fields (e.g. BP_DEC-26, BP_JAN-27, BP_FEB-27). All three are retained in regular exports and Live Pivot. Missing monthly fields trigger a validation error rather than silently exporting zero. Existing cumulative BP and Winter logic are unchanged.

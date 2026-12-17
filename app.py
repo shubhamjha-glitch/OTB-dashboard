@@ -60,6 +60,7 @@ MONTH_DATES = [START_MONTH + pd.DateOffset(months=i) for i in range(3)]
 MONTH_SHORT = START_MONTH.strftime("%b").upper()
 MONTH_YEAR = START_MONTH.strftime("%b-%y").upper()
 MONTH_BP_FIELD = f"BP_{MONTH_YEAR}"
+MONTH_BP_FIELDS = [f"BP_{d.strftime('%b-%y').upper()}" for d in MONTH_DATES]
 MONTH_CODE = "".join(d.strftime("%b")[0].upper() for d in MONTH_DATES)
 THREE_MONTH_BP_FIELD = f"BP_{MONTH_CODE}"
 GRC_FIELD = f"GRC_{MONTH_SHORT}"
@@ -86,7 +87,7 @@ ARTICLE_HIERARCHY = ["DIVISION", "SECTION", "DEPARTMENT", "ART_NM"]
 
 REGULAR_DATA_FIELDS = [
     "DIVISION", "SECTION", "DEPARTMENT", "ART_NM", "ATTRIBUTE",
-    "ART_STATUS", "PREFERENCE", MONTH_BP_FIELD, THREE_MONTH_BP_FIELD,
+    "ART_STATUS", "PREFERENCE", *MONTH_BP_FIELDS, THREE_MONTH_BP_FIELD,
     "BP_WINTER", GRC_FIELD, PPO_FIELD, "PPO_ALL", "TNA_Q", "CRRT_PO",
 ]
 WINTER_DATA_FIELDS = [
@@ -123,7 +124,7 @@ WINTER_CALCULATED_FIELDS = {
     "PO_FR% WINTER": f"=MIN(IFERROR(({GRC_FIELD}+PPO_ALL+CRRT_PO)/BP_WINTER,0),1)",
 }
 NUMERIC_BASE = [
-    MONTH_BP_FIELD, THREE_MONTH_BP_FIELD, "BP_WINTER", GRC_FIELD, PPO_FIELD,
+    *MONTH_BP_FIELDS, THREE_MONTH_BP_FIELD, "BP_WINTER", GRC_FIELD, PPO_FIELD,
     "PPO_ALL", "TNA_Q", "CRRT_PO",
 ]
 PERCENT_COLS = [FR_FIELD, VI_FIELD, PO_FR_FIELD, THREE_MONTH_PO_FR_FIELD, "PO_FR% WINTER"]
@@ -220,6 +221,9 @@ def ensure_base_columns(df, columns):
 # ============================================================
 def prepare_regular(df):
     df = normalize_base_data(df)
+    missing_months = [c for c in MONTH_BP_FIELDS if c not in df.columns]
+    if missing_months:
+        raise ValueError("Regular Buy Plan is missing monthly BP columns: " + ", ".join(missing_months))
     df = ensure_base_columns(df, HIERARCHY + ["PREFERENCE", "ART_STATUS"] + NUMERIC_BASE)
     df = numeric(df, NUMERIC_BASE)
     for c in HIERARCHY + ["PREFERENCE", "ART_STATUS"]:
@@ -972,7 +976,7 @@ regular_f = apply_filters(regular, filter_values)
 winter_f = apply_filters(winter, filter_values)
 
 sort_metric_options = [
-    c for c in [MONTH_BP_FIELD, THREE_MONTH_BP_FIELD, "BP_WINTER", GRC_FIELD,
+    c for c in [*MONTH_BP_FIELDS, THREE_MONTH_BP_FIELD, "BP_WINTER", GRC_FIELD,
                 "TNA_Q", PPO_FIELD, "PPO_ALL", "CRRT_PO", REQ_FIELD, OTB_FIELD,
                 THREE_MONTH_OTB_FIELD, "OTB_WINTER", FR_FIELD, VI_FIELD,
                 PO_FR_FIELD, THREE_MONTH_PO_FR_FIELD, "PO_FR% WINTER"]
