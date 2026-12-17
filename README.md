@@ -86,3 +86,5 @@ Dependency ranges are recommended compatibility ranges, not a fully tested envir
 
 ## Regular monthly BP columns
 Regular input must include all three selected monthly BP fields (e.g. BP_DEC-26, BP_JAN-27, BP_FEB-27). All three are retained in regular exports and Live Pivot. Missing monthly fields trigger a validation error rather than silently exporting zero. Existing cumulative BP and Winter logic are unchanged.
+
+BP_WINTER is retained only in Winter reports and excluded from Regular DATA, OTB and Live Pivot outputs.
